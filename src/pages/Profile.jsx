@@ -63,7 +63,6 @@ export default function Profile() {
         telefone: formData.telefone || null
       }
 
-      // Só envia senha se foi preenchida
       if (formData.senha && formData.senha.trim() !== '') {
         if (formData.senha.length < 6) {
           showToast('A senha deve ter no mínimo 6 caracteres', 'error')
@@ -75,12 +74,10 @@ export default function Profile() {
 
       const res = await api.put(`/clientes/${authUser.id}`, payload)
       
-      // Atualizar contexto de autenticação
       if (updateUser) {
         updateUser(res.data)
       }
       
-      // Limpar campo de senha após salvar
       setFormData(prev => ({ ...prev, senha: '' }))
       
       showToast('Perfil atualizado com sucesso!', 'success')
@@ -101,7 +98,6 @@ export default function Profile() {
 
   return (
     <div className="max-w-2xl mx-auto">
-      {/* Toast */}
       {toast && (
         <div className="fixed bottom-4 right-4 z-50">
           <div className={`px-6 py-3 rounded-lg shadow-lg ${
@@ -116,7 +112,6 @@ export default function Profile() {
         <h2 className="text-2xl font-semibold text-primary mb-6">Meu Perfil</h2>
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          {/* Nome */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
               Nome Completo <span className="text-red-500">*</span>
@@ -132,7 +127,6 @@ export default function Profile() {
             />
           </div>
 
-          {/* Email */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
               Email <span className="text-red-500">*</span>
@@ -148,7 +142,6 @@ export default function Profile() {
             />
           </div>
 
-          {/* Telefone */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
               Telefone
@@ -164,7 +157,6 @@ export default function Profile() {
             />
           </div>
 
-          {/* Senha */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
               Nova Senha
@@ -183,7 +175,6 @@ export default function Profile() {
             </p>
           </div>
 
-          {/* Botão Salvar */}
           <div className="pt-4">
             <button
               type="submit"

@@ -19,7 +19,6 @@ export default function ProductList(){
     setTimeout(() => setToast(null), 3000)
   }
 
-  // Buscar dados da categoria
   useEffect(() => {
     if(categoriaId) {
       api.get(`/categorias/${categoriaId}`)
@@ -48,7 +47,6 @@ export default function ProductList(){
     }).catch(()=>setProducts([]))
   },[categoriaId, searchParams])
 
-  // Atualizar busca em tempo real
   useEffect(() => {
     const timer = setTimeout(() => {
       if(searchTerm) {
@@ -56,7 +54,7 @@ export default function ProductList(){
       } else {
         setSearchParams({})
       }
-    }, 500) // Aguarda 500ms após parar de digitar
+    }, 500)
 
     return () => clearTimeout(timer)
   }, [searchTerm, setSearchParams])
@@ -154,38 +152,44 @@ export default function ProductList(){
             
             <div className="p-3 flex flex-col gap-1.5">
               <h3 className="font-semibold text-base text-gray-800">{p.nome}</h3>
-              {/* <p className="text-xs text-gray-600 line-clamp-2">{p.descricao}</p> */}
               
               <div className="flex items-center justify-between mt-1">
                 <span className="text-xl font-bold text-primary">R$ {Number(p.preco).toFixed(2)}</span>
-                {/* <span className="text-xs text-gray-500">Est: {p.estoque}</span> */}
               </div>
               
-              <div className="flex items-center gap-2 mt-2">
-                <button
-                  onClick={() => updateQuantity(p.id, -1)}
-                  disabled={getQuantity(p.id) <= 1}
-                  className="w-8 h-8 flex items-center justify-center bg-gray-200 text-gray-700 rounded hover:bg-gray-300 disabled:opacity-50 disabled:cursor-not-allowed font-semibold"
-                >
-                  -
-                </button>
-                <span className="flex-1 text-center font-medium">{getQuantity(p.id)}</span>
-                <button
-                  onClick={() => updateQuantity(p.id, 1)}
-                  disabled={getQuantity(p.id) >= p.estoque}
-                  className="w-8 h-8 flex items-center justify-center bg-gray-200 text-gray-700 rounded hover:bg-gray-300 disabled:opacity-50 disabled:cursor-not-allowed font-semibold"
-                >
-                  +
-                </button>
-              </div>
-              
-              <button 
-                onClick={()=>handleAddToCart(p)} 
-                className="w-full mt-2 px-3 py-2 bg-primary text-white text-sm rounded-lg hover:opacity-90 transition-opacity font-medium disabled:opacity-50 disabled:cursor-not-allowed" 
-                disabled={!p.ativo || p.estoque === 0}
-              >
-                Adicionar à sacola
-              </button>
+              {(p.estoque - (p.estoqueReservado || 0)) === 0 ? (
+                <div className="mt-2 py-8 text-center">
+                  <p className="text-gray-500 font-medium">Produto indisponível</p>
+                </div>
+              ) : (
+                <>
+                  <div className="flex items-center gap-2 mt-2">
+                    <button
+                      onClick={() => updateQuantity(p.id, -1)}
+                      disabled={getQuantity(p.id) <= 1}
+                      className="w-8 h-8 flex items-center justify-center bg-gray-200 text-gray-700 rounded hover:bg-gray-300 disabled:opacity-50 disabled:cursor-not-allowed font-semibold"
+                    >
+                      -
+                    </button>
+                    <span className="flex-1 text-center font-medium">{getQuantity(p.id)}</span>
+                    <button
+                      onClick={() => updateQuantity(p.id, 1)}
+                      disabled={getQuantity(p.id) >= (p.estoque - (p.estoqueReservado || 0))}
+                      className="w-8 h-8 flex items-center justify-center bg-gray-200 text-gray-700 rounded hover:bg-gray-300 disabled:opacity-50 disabled:cursor-not-allowed font-semibold"
+                    >
+                      +
+                    </button>
+                  </div>
+                  
+                  <button 
+                    onClick={()=>handleAddToCart(p)} 
+                    className="w-full mt-2 px-3 py-2 bg-primary text-white text-sm rounded-lg hover:opacity-90 transition-opacity font-medium disabled:opacity-50 disabled:cursor-not-allowed" 
+                    disabled={!p.ativo || (p.estoque - (p.estoqueReservado || 0)) === 0}
+                  >
+                    Adicionar à sacola
+                  </button>
+                </>
+              )}
             </div>
           </div>
           ))}

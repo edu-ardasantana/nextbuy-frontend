@@ -2,6 +2,28 @@ import axios from 'axios'
 const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:3000'
 const api = axios.create({ baseURL: API_BASE })
 
+let unauthorizedCallback = null
+
+export function setUnauthorizedCallback(callback) {
+  unauthorizedCallback = callback
+}
+
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.response?.status === 401) {
+      localStorage.removeItem('token')
+      localStorage.removeItem('user')
+      delete api.defaults.headers.common['Authorization']
+      
+      if (unauthorizedCallback) {
+        unauthorizedCallback()
+      }
+    }
+    return Promise.reject(error)
+  }
+)
+
 export function idOf(obj){ return obj && (obj.id ?? obj._id) }
 
 export function normalizeProduct(p){

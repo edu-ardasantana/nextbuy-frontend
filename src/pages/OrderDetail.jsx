@@ -118,11 +118,25 @@ export default function OrderDetail() {
 
       {/* Total */}
       <div className="bg-white p-6 rounded-2xl shadow-sm">
-        <div className="flex justify-between items-center">
-          <span className="text-lg font-semibold text-gray-800">Valor Total</span>
-          <span className="text-2xl font-bold text-primary">
-            R$ {Number(pedido.total || pedido.subtotal || 0).toFixed(2)}
-          </span>
+        <div className="space-y-3">
+          <div className="flex justify-between items-center">
+            <span className="text-gray-600">Subtotal:</span>
+            <span className="font-medium text-gray-800">
+              R$ {Number(pedido.subtotal || 0).toFixed(2)}
+            </span>
+          </div>
+          <div className="flex justify-between items-center">
+            <span className="text-gray-600">Frete:</span>
+            <span className="font-medium text-blue-600">
+              {Number(pedido.frete || 0) === 0 ? 'GRÁTIS' : `R$ ${Number(pedido.frete || 0).toFixed(2)}`}
+            </span>
+          </div>
+          <div className="border-t pt-3 flex justify-between items-center">
+            <span className="text-lg font-semibold text-gray-800">Valor Total</span>
+            <span className="text-2xl font-bold text-primary">
+              R$ {Number(pedido.total || pedido.subtotal || 0).toFixed(2)}
+            </span>
+          </div>
         </div>
       </div>
     </div>

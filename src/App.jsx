@@ -1,12 +1,14 @@
 import React from 'react'
-import { Routes, Route, useLocation, Navigate } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, useLocation, Navigate } from 'react-router-dom'
 import Home from './pages/Home'
 import Login from './pages/Login'
 import Register from './pages/Register'
+import RegisterAdmin from './pages/RegisterAdmin'
 import CategoryList from './pages/CategoryList'
 import ProductList from './pages/ProductList'
 import Profile from './pages/Profile'
 import Admin from './pages/Admin'
+import ClientesList from './pages/ClientesList'
 import Cart from './pages/Cart'
 import Checkout from './pages/Checkout'
 import Orders from './pages/Orders'
@@ -19,8 +21,8 @@ import ProtectedRoute from './components/ProtectedRoute'
 
 function AppRoutes() {
   const location = useLocation()
-  const { isAuthenticated } = useAuth()
-  const hideNavbar = ['/login', '/register'].includes(location.pathname)
+  const { isAuthenticated, user } = useAuth()
+  const hideNavbar = ['/login', '/register', '/register-admin'].includes(location.pathname)
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -28,15 +30,16 @@ function AppRoutes() {
       <main className="flex-1 container mx-auto p-4">
         <Routes>
           <Route path="/login" element={
-            isAuthenticated() ? <Navigate to="/" replace /> : <Login/>
+            isAuthenticated() ? <Navigate to={user?.role === 'ADMIN' ? '/admin' : '/'} replace /> : <Login/>
           } />
           <Route path="/register" element={
-            isAuthenticated() ? <Navigate to="/" replace /> : <Register/>
+            isAuthenticated() ? <Navigate to={user?.role === 'ADMIN' ? '/admin' : '/'} replace /> : <Register/>
           } />
+          <Route path="/register-admin" element={<RegisterAdmin/>} />
           
           <Route path="/" element={
             <ProtectedRoute>
-              <Home/>
+              {user?.role === 'ADMIN' ? <Navigate to="/admin" replace /> : <Home/>}
             </ProtectedRoute>
           } />
           <Route path="/categories" element={
@@ -89,6 +92,11 @@ function AppRoutes() {
               <Admin/>
             </ProtectedRoute>
           } />
+          <Route path="/clientes" element={
+            <ProtectedRoute>
+              <ClientesList/>
+            </ProtectedRoute>
+          } />
         </Routes>
       </main>
     </div>
@@ -97,10 +105,12 @@ function AppRoutes() {
 
 export default function App(){
   return (
-    <AuthProvider>
-      <CartProvider>
-        <AppRoutes />
-      </CartProvider>
-    </AuthProvider>
+    <BrowserRouter>
+      <AuthProvider>
+        <CartProvider>
+          <AppRoutes />
+        </CartProvider>
+      </AuthProvider>
+    </BrowserRouter>
   )
 }

@@ -18,31 +18,12 @@ export default function Orders(){
     
     setLoading(true)
     try {
-      // Buscar todos os pedidos do cliente
       const query = new URLSearchParams({ 
         clienteId: user.id
       }).toString()
       
       const res = await api.get(`/pedidos?${query}`)
-      
-      // Filtrar apenas pedidos que possuem pagamento (foram para checkout)
-      const pedidosComPagamento = []
-      for(const pedido of res.data || []) {
-        try {
-          // Verificar se tem pagamento
-          const pagamentosRes = await api.get(`/pagamentos?pedidoId=${pedido.id}`)
-          if(pagamentosRes.data && pagamentosRes.data.length > 0) {
-            pedidosComPagamento.push({
-              ...pedido,
-              pagamento: pagamentosRes.data[0]
-            })
-          }
-        } catch(e) {
-          // Erro ao buscar pagamento
-        }
-      }
-      
-      setOrders(pedidosComPagamento)
+      setOrders(res.data || [])
     } catch(e) {
       setOrders([])
     } finally {
@@ -51,14 +32,9 @@ export default function Orders(){
   }
 
   function getStatusInfo(order) {
-    // Verificar status do pagamento se existir
-    const statusPagamento = order.pagamento?.status
-    
-    if(statusPagamento === 'PENDENTE') {
-      return { label: 'Aguardando Pagamento', color: 'bg-yellow-100 text-yellow-700', icon: '⏳' }
-    }
-    
     const statusMap = {
+      'CRIADO': { label: 'Criado', color: 'bg-blue-100 text-blue-700', icon: '📝' },
+      'AGUARDANDO_PAGAMENTO': { label: 'Aguardando Pagamento', color: 'bg-yellow-100 text-yellow-700', icon: '⏳' },
       'PAGO': { label: 'Concluído', color: 'bg-green-100 text-green-700', icon: '✓' },
       'CANCELADO': { label: 'Cancelado', color: 'bg-red-100 text-red-700', icon: '✗' }
     }
@@ -66,26 +42,24 @@ export default function Orders(){
   }
 
   function handleOrderClick(order) {
-    // Ver detalhes do pedido
     navigate(`/pedido/${order.id}`)
   }
 
   async function cancelarPedido(orderId, e) {
-    e.stopPropagation() // Evitar trigger do click do card
+    e.stopPropagation()
     
     if(!confirm('Deseja realmente cancelar este pedido?')) return
     
     try {
       await api.put(`/pedidos/${orderId}`, { status: 'CANCELADO' })
       showToast('Pedido cancelado com sucesso')
-      loadOrders() // Recarregar lista
+      loadOrders()
     } catch(error) {
       showToast('Erro ao cancelar pedido', 'error')
     }
   }
 
   const showToast = (message, type = 'success') => {
-    // Implementar toast se ainda não existir
     alert(message)
   }
 
@@ -101,7 +75,6 @@ export default function Orders(){
     <div className="max-w-4xl mx-auto">
       <h2 className="text-2xl font-semibold mb-6 text-primary">Meus Pedidos</h2>
 
-      {/* Lista de pedidos */}
       {orders.length === 0 ? (
         <div className="bg-white p-8 rounded-2xl shadow-sm text-center">
           <p className="text-gray-500">Nenhum pedido encontrado</p>
@@ -110,7 +83,7 @@ export default function Orders(){
         <div className="space-y-4">
           {orders.map(order => {
             const statusInfo = getStatusInfo(order)
-            const isPendente = order.pagamento?.status === 'PENDENTE' || order.status === 'ABERTO'
+            const isPendente = order.status === 'CRIADO' || order.status === 'AGUARDANDO_PAGAMENTO'
             
             return (
               <div 

@@ -20,20 +20,24 @@ export default function Login(){
     e.preventDefault()
     try{
       const res = await api.post('/auth/login', { email, senha })
-      const token = res.data.token ?? res.data.accessToken
-      const userData = res.data.user ?? res.data.cliente ?? { email }
+      const token = res.data.token
+      const userData = res.data.user
+      
+      if(!token) {
+        throw new Error('Token não recebido do servidor')
+      }
       
       login(token, userData)
       showToast('Login realizado com sucesso!', 'success')
       setTimeout(() => nav('/'), 500)
     }catch(err){
+      console.error('Erro no login:', err)
       showToast(err.response?.data?.message || 'Erro ao fazer login', 'error')
     }
   }
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50">
-      {/* Toast Notification */}
       {toast && (
         <div className={`fixed bottom-4 right-4 px-6 py-3 rounded-lg shadow-lg text-white animate-slide-in z-50 ${
           toast.type === 'success' ? 'bg-green-500' : 'bg-red-500'

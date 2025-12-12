@@ -18,7 +18,6 @@ export default function Checkout(){
   const [pedidoProcessado, setPedidoProcessado] = useState(false)
 
   useEffect(() => {
-    // Não redirecionar se já processou o pedido
     if(pedidoProcessado) return
     
     if(!items || items.length === 0) {
@@ -44,7 +43,6 @@ export default function Checkout(){
         setEnderecoSelecionado(endPadrao.id)
       }
     } catch (e) {
-      // Erro ao carregar endereços
     }
   }
 
@@ -61,14 +59,11 @@ export default function Checkout(){
     
     setLoading(true)
     try{
-      // 1. Criar pedido
       const pedidoRes = await api.post('/pedidos', { 
-        clienteId: user.id,
-        status: 'ABERTO' 
+        clienteId: user.id
       })
       const pedidoId = pedidoRes.data.id
       
-      // 2. Adicionar itens do carrinho
       for(const item of items) {
         await api.post(`/pedidos/${pedidoId}/itens`, {
           produtoId: item.produto.id,
@@ -76,12 +71,13 @@ export default function Checkout(){
         })
       }
       
-      // 3. Finalizar pedido
-      await api.post(`/pedidos/${pedidoId}/finalizar`, {
+      const pagamentoRes = await api.post('/pagamentos', {
+        pedidoId: pedidoId,
         metodoPagamento: metodoPagamento
       })
       
-      // 4. Buscar pedido finalizado
+      await api.post(`/pagamentos/${pagamentoRes.data.id}/pagar`)
+      
       const pedidoCompleto = await api.get(`/pedidos/${pedidoId}`)
       
       setPedidoFinalizado({
@@ -90,9 +86,8 @@ export default function Checkout(){
       })
       
       setShowSuccessModal(true)
-      setPedidoProcessado(true) // Marcar como processado para não redirecionar
+      setPedidoProcessado(true)
       
-      // Limpar carrinho após mostrar modal
       clearCart()
       
     }catch(e){
@@ -105,7 +100,6 @@ export default function Checkout(){
 
   return (
     <>
-      {/* Modal de Sucesso */}
       {showSuccessModal && pedidoFinalizado && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
@@ -141,7 +135,6 @@ export default function Checkout(){
                 </div>
               </div>
 
-              {/* Itens do Pedido */}
               <div className="mb-6">
                 <h3 className="font-semibold text-gray-800 mb-3 flex items-center gap-2">
                   <span>📦</span> Itens do Pedido
@@ -163,17 +156,27 @@ export default function Checkout(){
                 </div>
               </div>
 
-              {/* Total */}
               <div className="bg-primary bg-opacity-10 rounded-lg p-4 mb-6">
-                <div className="flex justify-between items-center">
-                  <span className="text-lg font-semibold text-gray-800">Valor Total:</span>
-                  <span className="text-2xl font-bold text-primary">
-                    R$ {Number(pedidoFinalizado.total).toFixed(2)}
-                  </span>
+                <div className="space-y-2">
+                  <div className="flex justify-between items-center text-sm">
+                    <span className="text-gray-700">Subtotal:</span>
+                    <span className="font-medium">R$ {Number(pedidoFinalizado.subtotal || 0).toFixed(2)}</span>
+                  </div>
+                  <div className="flex justify-between items-center text-sm">
+                    <span className="text-gray-700">Frete:</span>
+                    <span className="font-medium text-blue-600">
+                      {Number(pedidoFinalizado.frete || 0) === 0 ? 'GRÁTIS' : `R$ ${Number(pedidoFinalizado.frete || 0).toFixed(2)}`}
+                    </span>
+                  </div>
+                  <div className="flex justify-between items-center pt-2 border-t border-gray-300">
+                    <span className="text-lg font-semibold text-gray-800">Valor Total:</span>
+                    <span className="text-2xl font-bold text-primary">
+                      R$ {Number(pedidoFinalizado.total).toFixed(2)}
+                    </span>
+                  </div>
                 </div>
               </div>
 
-              {/* Botão */}
               <button
                 onClick={() => {
                   setShowSuccessModal(false)
@@ -189,7 +192,6 @@ export default function Checkout(){
       )}
 
       <div className="bg-white p-6 rounded-2xl shadow-sm max-w-4xl mx-auto">
-        {/* Toast Notification */}
         {toast && (
           <div className={`fixed bottom-4 right-4 px-6 py-3 rounded-lg shadow-lg text-white animate-slide-in z-50 ${
             toast.type === 'success' ? 'bg-green-500' : 'bg-red-500'
@@ -198,7 +200,6 @@ export default function Checkout(){
           </div>
         )}
 
-        {/* Cabeçalho */}
         <div className="mb-6">
           <button
             onClick={() => navigate('/cart')}
@@ -210,9 +211,8 @@ export default function Checkout(){
           <p className="text-sm text-gray-500 mt-1">Revise seu pedido e complete o pagamento</p>
         </div>
 
-        {/* Resumo dos Itens */}
         <div className="mb-6 p-4 bg-gray-50 rounded-lg">
-          <h3 className="font-semibold text-gray-800 mb-3">📦 Resumo do Pedido</h3>
+          <h3 className="font-semibold text-gray-800 mb-3">Resumo do Pedido</h3>
           <div className="space-y-2">
             {items.map(item => (
               <div key={item.id} className="flex justify-between items-center text-sm">
@@ -226,16 +226,25 @@ export default function Checkout(){
               </div>
             ))}
           </div>
-          <div className="border-t mt-3 pt-3 flex justify-between items-center">
-            <span className="font-semibold text-gray-800">Total:</span>
-            <span className="text-xl font-bold text-primary">R$ {Number(total).toFixed(2)}</span>
+          <div className="border-t mt-3 pt-3 space-y-2">
+            <div className="flex justify-between items-center text-sm">
+              <span className="text-gray-600">Subtotal:</span>
+              <span className="font-medium">R$ {Number(total).toFixed(2)}</span>
+            </div>
+            <div className="flex justify-between items-center text-sm">
+              <span className="text-gray-600">Frete:</span>
+              <span className="font-medium text-blue-600">Calculado após finalizar</span>
+            </div>
+            <div className="flex justify-between items-center pt-2 border-t">
+              <span className="font-semibold text-gray-800">Total:</span>
+              <span className="text-xl font-bold text-primary">A calcular</span>
+            </div>
           </div>
         </div>
 
-        {/* Seleção de Endereço */}
         <div className="mb-6">
           <div className="flex justify-between items-center mb-3">
-            <h3 className="text-lg font-semibold text-gray-800">📍 Endereço de Entrega</h3>
+            <h3 className="text-lg font-semibold text-gray-800">Endereço de Entrega</h3>
             <button
               onClick={() => navigate('/enderecos')}
               className="text-sm text-primary hover:underline"
@@ -276,7 +285,7 @@ export default function Checkout(){
                     <div>
                       {endereco.isDefault && (
                         <span className="inline-block px-2 py-0.5 bg-green-100 text-green-700 text-xs font-medium rounded mb-1">
-                          ⭐ Padrão
+                          Padrão
                         </span>
                       )}
                       <p className="font-medium text-gray-800">
@@ -298,9 +307,8 @@ export default function Checkout(){
           )}
         </div>
 
-        {/* Método de Pagamento */}
         <div className="mb-6">
-          <label className="block text-lg font-semibold text-gray-800 mb-3">💳 Método de Pagamento</label>
+          <label className="block text-lg font-semibold text-gray-800 mb-3">Método de Pagamento</label>
           <select 
             value={metodoPagamento}
             onChange={(e) => setMetodoPagamento(e.target.value)}
@@ -316,7 +324,6 @@ export default function Checkout(){
           </p>
         </div>
 
-        {/* Botão Finalizar */}
         <button 
           onClick={finalizarPedido}
           disabled={loading || !enderecoSelecionado || !metodoPagamento}

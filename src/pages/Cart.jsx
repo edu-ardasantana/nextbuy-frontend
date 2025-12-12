@@ -37,7 +37,6 @@ export default function Cart(){
       showToast('Adicione produtos à sacola', 'error')
       return
     }
-    // Não cria pedido aqui, apenas redireciona para checkout
     navigate('/checkout')
   }
 
@@ -56,7 +55,6 @@ export default function Cart(){
   return (
     <>
       <div className="bg-white p-6 rounded-2xl shadow-sm max-w-4xl mx-auto">
-        {/* Toast Notification */}
         {toast && (
           <div className={`fixed bottom-4 right-4 px-6 py-3 rounded-lg shadow-lg text-white animate-slide-in z-50 ${
             toast.type === 'success' ? 'bg-green-500' : 'bg-red-500'
@@ -65,7 +63,6 @@ export default function Cart(){
           </div>
         )}
 
-        {/* Cabeçalho */}
         <div className="flex justify-between items-center mb-6">
           <h2 className="text-2xl font-semibold text-primary">Sacola de Compras</h2>
           <div className="text-sm text-gray-600">
@@ -73,7 +70,6 @@ export default function Cart(){
           </div>
         </div>
 
-        {/* Lista de itens */}
         <div className="space-y-4 mb-6">
           {items.map(i=>(
             <div key={i.id} className="flex items-center gap-4 p-4 border border-gray-200 rounded-lg">
@@ -82,7 +78,6 @@ export default function Cart(){
                 <div className="text-sm text-gray-500">R$ {Number(i.precoUnitario).toFixed(2)}</div>
               </div>
               
-              {/* Controle de quantidade */}
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => handleUpdateQuantity(i.id, i.quantidade - 1)}
@@ -116,7 +111,6 @@ export default function Cart(){
           ))}
         </div>
 
-        {/* Total e Botão */}
         <div className="pt-4 border-t">
           <div className="flex justify-between items-center mb-6">
             <span className="text-xl font-semibold">Total:</span>

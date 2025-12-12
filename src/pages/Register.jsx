@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import api from '../services/api'
 import { useNavigate } from 'react-router-dom'
+import { useAuth } from '../contexts/AuthContext'
 import logo from '../assets/logo.png'
 
 export default function Register(){
@@ -10,6 +11,7 @@ export default function Register(){
   const [senha, setSenha] = useState('')
   const [toast, setToast] = useState(null)
   const nav = useNavigate()
+  const { login } = useAuth()
 
   const showToast = (message, type = 'success') => {
     setToast({ message, type })
@@ -17,10 +19,8 @@ export default function Register(){
   }
 
   const formatTelefone = (value) => {
-    // Remove tudo que não é número
     const numbers = value.replace(/\D/g, '')
     
-    // Aplica a máscara (00) 00000-0000
     if (numbers.length <= 2) {
       return numbers
     } else if (numbers.length <= 7) {
@@ -40,7 +40,7 @@ export default function Register(){
   async function submit(e){
     e.preventDefault()
     try{
-      await api.post('/clientes', { nome, email, telefone, senha })
+      await api.post('/auth/register', { nome, email, telefone, senha })
       showToast('Conta criada com sucesso!', 'success')
       setTimeout(() => nav('/login'), 1500)
     }catch(err){
@@ -50,7 +50,6 @@ export default function Register(){
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50">
-      {/* Toast Notification */}
       {toast && (
         <div className={`fixed bottom-4 right-4 px-6 py-3 rounded-lg shadow-lg text-white animate-slide-in z-50 ${
           toast.type === 'success' ? 'bg-green-500' : 'bg-red-500'

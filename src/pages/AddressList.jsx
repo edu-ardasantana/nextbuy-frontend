@@ -12,7 +12,6 @@ export default function AddressList() {
   const [toast, setToast] = useState(null)
   const [deleteModal, setDeleteModal] = useState({ show: false, id: null, endereco: null })
   
-  // Form state
   const [formData, setFormData] = useState({
     cep: '',
     rua: '',
@@ -37,9 +36,7 @@ export default function AddressList() {
     setLoading(true)
     try {
       const res = await api.get('/enderecos')
-      // Filtrar apenas endereços do usuário atual
       const meusEnderecos = res.data.filter(end => end.cliente?.id === user?.id)
-      // Ordenar: endereço padrão primeiro
       const enderecosOrdenados = meusEnderecos.sort((a, b) => {
         if (a.isDefault && !b.isDefault) return -1
         if (!a.isDefault && b.isDefault) return 1
@@ -187,7 +184,6 @@ export default function AddressList() {
         )}
       </div>
 
-      {/* Formulário */}
       {showForm && (
         <div className="bg-white p-6 rounded-2xl shadow-sm mb-6">
           <div className="flex justify-between items-center mb-4">
@@ -203,7 +199,6 @@ export default function AddressList() {
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
-            {/* CEP */}
             <div className="flex gap-2">
               <div className="flex-1">
                 <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -231,7 +226,6 @@ export default function AddressList() {
               </div>
             </div>
 
-            {/* Rua */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 Rua <span className="text-red-500">*</span>
@@ -245,7 +239,6 @@ export default function AddressList() {
               />
             </div>
 
-            {/* Número e Complemento */}
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -272,7 +265,6 @@ export default function AddressList() {
               </div>
             </div>
 
-            {/* Cidade e Estado */}
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -302,7 +294,6 @@ export default function AddressList() {
               </div>
             </div>
 
-            {/* Endereço padrão */}
             <div className="flex items-center gap-2">
               <input
                 type="checkbox"
@@ -316,7 +307,6 @@ export default function AddressList() {
               </label>
             </div>
 
-            {/* Botões */}
             <div className="flex gap-3 pt-4">
               <button
                 type="submit"
@@ -337,7 +327,6 @@ export default function AddressList() {
         </div>
       )}
 
-      {/* Lista de endereços */}
       {enderecos.length === 0 && !showForm ? (
         <div className="bg-white p-8 rounded-2xl shadow-sm text-center">
           <p className="text-gray-500 mb-4">Você ainda não tem endereços cadastrados</p>
@@ -367,7 +356,6 @@ export default function AddressList() {
                   <p className="text-sm text-gray-500">CEP: {endereco.cep}</p>
                 </div>
                 
-                {/* Estrela para marcar como padrão */}
                 <button
                   onClick={() => handleSetDefault(endereco.id)}
                   className="ml-4 flex-shrink-0 transition-transform hover:scale-110"
@@ -404,7 +392,6 @@ export default function AddressList() {
         </div>
       )}
 
-      {/* Toast */}
       {toast && (
         <div className="fixed bottom-4 right-4 z-50">
           <div className={`px-6 py-3 rounded-lg shadow-lg ${
@@ -415,7 +402,6 @@ export default function AddressList() {
         </div>
       )}
 
-      {/* Modal de Confirmação de Exclusão */}
       {deleteModal.show && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl">

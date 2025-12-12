@@ -1,7 +1,4 @@
-// Serviço para consultar endereços via API ViaCEP
-
 export async function buscarCep(cep) {
-  // Remove caracteres não numéricos
   const cepLimpo = cep.replace(/\D/g, '')
   
   if (cepLimpo.length !== 8) {
@@ -29,7 +26,6 @@ export async function buscarCep(cep) {
   }
 }
 
-// Formata CEP para exibição (00000-000)
 export function formatarCep(cep) {
   const cepLimpo = cep.replace(/\D/g, '')
   return cepLimpo.replace(/(\d{5})(\d{3})/, '$1-$2')
